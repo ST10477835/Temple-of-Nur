@@ -30,13 +30,12 @@ public class GamePanel extends JPanel {
     Player player = new Player("True Adam", "password123", Denomination.Mage);
     Enemy[] enemies = {new Enemy("Mob-Kun")};
 
-    public static Inventory inventory = new Inventory();
-    OptionSets OptionSets = new OptionSets(this);
-    GameKeyHandler gkh = new GameKeyHandler(this);
+    public final GameKeyHandler gkh = new GameKeyHandler(this);
+    public final OptionSets OptionSets = new OptionSets(this, gkh);
     public int ScreenWidth = 800;
     public int ScreenHeight = 600;
-
-
+    public boolean IsEnemyTurn = false;
+    public Enemy CurrentEnemy = null;
     public OptionSet ActiveOptionSet;
 
     int Scale = 50;//50x50 pixels
@@ -77,25 +76,19 @@ public class GamePanel extends JPanel {
         this.setFocusable(true);
         setVisible(true);
         this.setSize(ScreenWidth, ScreenHeight);
-        player.Inventory.ItemList = new Item[]{
-            new Item("Item 1"),
-            new Item("Item 2"),
-            new Item("Item 3")};
-        player.Inventory.WeaponList = new Weapon[]{
-            new Weapon("Weapon 1"),
-            new Weapon("Weapon 2"),
-            new Weapon("Weapon 3")};
         PopulateInventoryMenu();
-        inventory.ItemList = player.Inventory.ItemList;
-        inventory.WeaponList = player.Inventory.WeaponList;
+        enemies[0].Vitality.Amount = 50;
     }
 
     public void GameLoop() {
         while (true) {
-            if (!gkh.GamePaused) {
+            if (!gkh.GamePaused && !gkh.EnemyEncounter) {
                 //movment
                 HandlePlayerMovment();
                 UpdateCamera();
+            }
+            if (IsEnemyTurn) {
+                EnemyTurn();
             }
             //render
             this.repaint();
@@ -107,21 +100,110 @@ public class GamePanel extends JPanel {
             }
         }
     }
-    public void PopulateInventoryMenu(){
+
+    public void EnemyTurn() {
+        System.out.println("Is currently the enemy turn");
+        IsEnemyTurn = false;
+        if (CurrentEnemy.Inventory.ItemList != null) {
+            int rand = (int) ((Math.random() * 2) + 1);
+            System.out.println("Random number: " + rand);
+            if (rand == 1) {
+                EnemyAttack();
+            } else {
+                System.out.println("Enemy has chosesn to use item.");
+            }
+        } else {
+            System.out.println("Enemy has no items to use, so will default to basic attack.");
+            EnemyAttack();
+        }
+        if (!(player.Vitality.Amount <= 0)) {
+            ActiveOptionSet = OptionSets.EncounterMenu;
+        }
+    }
+
+    public void EnemyAttack() {
+        System.out.println("Enemy has chosen to use attack skill.");
+        Skill ChosenSkill = CurrentEnemy.CurrWeapon.SkillList[(int) (Math.random() * CurrentEnemy.CurrWeapon.SkillList.length)];
+        int Damage = DamageCalculator(ChosenSkill, player, CurrentEnemy);
+        //temp
+        player.Vitality.Amount -= Damage;
+        if (Damage == 0) {
+            System.out.println("Enemy has missed their attack");
+            return;
+        }
+        if (player.Vitality.Amount <= 0) {
+            System.out.println("Player has died.");
+            gkh.GameOver = true;
+            ActiveOptionSet = OptionSets.GameOver;
+            return;
+        }
+        if (CurrentEnemy.CurrWeapon.Status != null && Math.random() > 0.5) {
+            ApplyStatusEffect(CurrentEnemy.CurrWeapon.Status, CurrentEnemy, player);
+        }
+    }
+
+    public void ApplyStatusEffect(Status Status, Entity Effector, Entity Effected) {
+        if (Status.isBuff) {
+            System.out.println("Applied status is a buff.");
+            int NextAvailableSlot = CheckAvailableStatusSlots(Effector);
+            System.out.println("Next available slot.");
+            if (NextAvailableSlot == -1) {
+                Effector.StatusSlots = new Status[]{null, null, null};
+            }
+            Effector.StatusSlots[0] = Status;
+            System.out.println("Status Applied");
+        } else {
+            System.out.println("Applied status is a debuff.");
+            int NextAvailableSlot = CheckAvailableStatusSlots(Effected);
+            System.out.println("Next available slot.");
+            if (NextAvailableSlot == -1) {
+                Effected.StatusSlots = new Status[]{null, null, null};
+            }
+            Effected.StatusSlots[0] = Status;
+            System.out.println("Status Applied");
+        }
+    }
+
+    public int CheckAvailableStatusSlots(Entity Applyee) {
+        if (Applyee.StatusSlots == null) {
+            return -1;
+        }
+        for (int i = 0; i < 0; i++) {
+            if (Applyee.StatusSlots[i] == null) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public void EnemyUseItem() {
+    }
+
+    public void PopulateInventoryMenu() {
         ArrayList<String> Inventory = new ArrayList<>();
-        for(Item item: player.Inventory.ItemList){
+        for (Item item : player.Inventory.ItemList) {
             Inventory.add(item.Name);
         }
-        for(Weapon weapon: player.Inventory.WeaponList){
-            Inventory.add(weapon.Name);
+        Inventory.add(player.CurrWeapon.Name);
+        if (player.Inventory.WeaponList != null) {
+            for (Weapon weapon : player.Inventory.WeaponList) {
+                Inventory.add(weapon.Name);
+            }
         }
         OptionSets.InventoryMenu.Options = new String[Inventory.size()];
         OptionSets.InventoryMenu.Options = Inventory.toArray(OptionSets.InventoryMenu.Options);
 
     }
+
     //movement
     public boolean IsColliding(int thisX, int thisY, int thatX, int thatY) {
         return thisX < thatX + Scale && thisX + Scale > thatX && thisY < thatY + Scale && thisY + Scale > thatY;
+    }
+
+    public void HandleEnemyCollision() {
+        System.out.println("Enemy Collision");
+        gkh.EnemyEncounter = true;
+        ActiveOptionSet = OptionSets.EncounterMenu;
     }
 
     public void HandlePlayerMovment() {
@@ -137,7 +219,10 @@ public class GamePanel extends JPanel {
                 for (Enemy enemy : enemies) {
                     if (!IsColliding(player.x, nextY, enemy.x, enemy.y)
                             && (Map[Y][StartX] == 0 && Map[Y][EndX] == 0)) {
+                        CurrentEnemy = enemy;
                         player.y -= player.speed;
+                    } else if (IsColliding(player.x, nextY, enemy.x, enemy.y)) {
+                        HandleEnemyCollision();
                     }
                 }
             } else if (Map[Y][StartX] == 0 && Map[Y][EndX] == 0) {
@@ -155,7 +240,10 @@ public class GamePanel extends JPanel {
                 for (Enemy enemy : enemies) {
                     if (!IsColliding(player.x, nextY, enemy.x, enemy.y)
                             && (Map[Y][StartX] == 0 && Map[Y][EndX] == 0)) {
+                        CurrentEnemy = enemy;
                         player.y += player.speed;
+                    } else if (IsColliding(player.x, nextY, enemy.x, enemy.y)) {
+                        HandleEnemyCollision();
                     }
                 }
             } else if (Map[Y][StartX] == 0 && Map[Y][EndX] == 0) {
@@ -173,7 +261,10 @@ public class GamePanel extends JPanel {
                 for (Enemy enemy : enemies) {
                     if (!IsColliding(nextX, player.y, enemy.x, enemy.y)
                             && (Map[StartY][X] == 0 && Map[EndY][X] == 0)) {
+                        CurrentEnemy = enemy;
                         player.x -= player.speed;
+                    } else if (IsColliding(nextX, player.y, enemy.x, enemy.y)) {
+                        HandleEnemyCollision();
                     }
                 }
             } else if (Map[StartY][X] == 0 && Map[EndY][X] == 0) {
@@ -191,7 +282,10 @@ public class GamePanel extends JPanel {
                 for (Enemy enemy : enemies) {
                     if (!IsColliding(nextX, player.y, enemy.x, enemy.y)
                             && (Map[StartY][X] == 0 && Map[EndY][X] == 0)) {
+                        CurrentEnemy = enemy;
                         player.x += player.speed;
+                    } else if (IsColliding(nextX, player.y, enemy.x, enemy.y)) {
+                        HandleEnemyCollision();
                     }
                 }
             } else if (Map[StartY][X] == 0 && Map[EndY][X] == 0) {
@@ -296,7 +390,7 @@ public class GamePanel extends JPanel {
                 DrawEnemy(enemy, g);
             }
         }
-        if (ActiveOptionSet!=null) {
+        if (ActiveOptionSet != null) {
             ActiveOptionSet.Draw(g);
         }
         DrawVignette((Graphics2D) g);
@@ -315,8 +409,17 @@ public class GamePanel extends JPanel {
         int YCoord = (ScreenHeight / 2) - (charHeight / 2);
         return YCoord;
     }
+
+    public int DamageCalculator(Skill skill, Entity Source, Entity Target) {
+        int Damage = (int) ((Source.Attack.Amount + Source.CurrWeapon.Attack) * skill.SkillMutliplier);
+        return Math.random() < skill.SkillCheck + (Source.Luck.Amount / 100 * skill.SkillCheck)
+                ? (int) (Damage - (Damage * (Target.Balance / 16)))
+                : 0;
+    }
+
     public static void drawString(Graphics g, String text, int x, int y) {
-                for (String line : text.split("\n"))
-                    g.drawString(line, x, y += g.getFontMetrics().getHeight());
-            }
+        for (String line : text.split("\n")) {
+            g.drawString(line, x, y += g.getFontMetrics().getHeight());
+        }
+    }
 }

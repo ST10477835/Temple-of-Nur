@@ -16,4 +16,12 @@ class Skill {
     public temple.of.nur.Status Status;
     public double StatusCheck;
     
+    public Skill(String Name, double SkillMultiplier, double SkillCheck, Status Status, double StatusCheck){
+        this.Name = Name;
+        this.SkillMutliplier = SkillMultiplier;
+        this.SkillCheck = SkillCheck;
+        this.Status = Status;
+        this.StatusCheck = StatusCheck;
+    }
+    
 }

@@ -22,6 +22,9 @@ public class GameKeyHandler implements KeyListener {
     public boolean RightPressed;
 
     public boolean GamePaused = false;
+    public boolean EnemyEncounter = false;
+    
+    public boolean GameOver = false;
 
     public GameKeyHandler(GamePanel GamePanel) {
         this.GamePanel = GamePanel;
@@ -35,21 +38,28 @@ public class GameKeyHandler implements KeyListener {
     public void keyPressed(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.VK_W, KeyEvent.VK_UP -> {
-                if (GamePaused && (GamePanel.ActiveOptionSet.i > 0)) {
+                if ((GamePaused||EnemyEncounter) && (GamePanel.ActiveOptionSet.i > 0)) {
                     GamePanel.ActiveOptionSet.i--;
                 }
                 UpPressed = true;
             }
-            case KeyEvent.VK_A, KeyEvent.VK_LEFT ->
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> {
+                if ((EnemyEncounter||GameOver) && (GamePanel.ActiveOptionSet.i > 0)) {
+                    GamePanel.ActiveOptionSet.i--;
+                }
                 LeftPressed = true;
+            }
             case KeyEvent.VK_S, KeyEvent.VK_DOWN -> {
-                if (GamePaused && (GamePanel.ActiveOptionSet.i < GamePanel.ActiveOptionSet.Options.length-1)) {
+                if ((GamePaused||EnemyEncounter) && (GamePanel.ActiveOptionSet.i < GamePanel.ActiveOptionSet.Options.length - 1)) {
                     GamePanel.ActiveOptionSet.i++;
                 }
                 DownPressed = true;
             }
-            case KeyEvent.VK_D, KeyEvent.VK_RIGHT ->
-                RightPressed = true;
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT ->{
+                if ((EnemyEncounter||GameOver) && (GamePanel.ActiveOptionSet.i < GamePanel.ActiveOptionSet.Options.length - 1)) {
+                    GamePanel.ActiveOptionSet.i++;
+                }
+                RightPressed = true;}
             case KeyEvent.VK_ESCAPE -> {
                 if (GamePanel.ActiveOptionSet == null) {
                     GamePaused = true;
@@ -57,6 +67,8 @@ public class GameKeyHandler implements KeyListener {
                 } else {
                     if (GamePanel.ActiveOptionSet == OptionSets.PauseMenu) {
                         GamePaused = false;
+                    }else if(GamePanel.ActiveOptionSet == OptionSets.EncounterMenu){
+                        EnemyEncounter = false;
                     }
                     if (GamePanel.ActiveOptionSet.LastOptionSet != null) {
                         GamePanel.ActiveOptionSet = GamePanel.ActiveOptionSet.LastOptionSet;

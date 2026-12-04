@@ -8,7 +8,7 @@ package temple.of.nur;
  *
  * @author Abulele
  */
-class Item {
+public class Item {
     
     public String Name;
     public temple.of.nur.Status Status = new Status(); //effect
@@ -16,6 +16,11 @@ class Item {
     public Item(){}
     public Item(String Name){
         this.Name = Name;
+    }
+    public Item(String Name, Status Status, int Price){
+        this.Name = Name;
+        this.Status = Status;
+        this.Price = Price;
     }
     
 }
