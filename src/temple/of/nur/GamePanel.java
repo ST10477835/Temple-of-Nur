@@ -66,6 +66,8 @@ public class GamePanel extends JPanel {
     };
 
     public GamePanel() {
+        System.out.println("Screen Width: " + ScreenWidth);
+        System.out.println("Screen  Height: " + ScreenHeight);
         new Thread(() -> {
             player.DisplayEntityInformation();
             player.x = 350;
@@ -328,11 +330,15 @@ public class GamePanel extends JPanel {
     public static Font BasicFont = new Font(Font.MONOSPACED, Font.PLAIN, 13);
 
     public void DrawPlayer(Graphics g) {
+        g.setColor(Color.green);
         g.drawRect(player.x - CameraOffSetX, player.y - CameraOffSetY, player.width, player.height);
+        g.setColor(Color.black);
     }
 
     public void DrawEnemy(Enemy enemy, Graphics g) {
+        g.setColor(Color.red);
         g.drawRect(enemy.x - CameraOffSetX, enemy.y - CameraOffSetY, enemy.width, enemy.height);
+        g.setColor(Color.black);
     }
 
     public void DrawMap(Graphics g) {
@@ -383,6 +389,7 @@ public class GamePanel extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+
         DrawMap(g);
         DrawPlayer(g);
         if (enemies.length > 0) {

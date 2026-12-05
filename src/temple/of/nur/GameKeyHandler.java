@@ -33,6 +33,17 @@ public class GameKeyHandler implements KeyListener {
     @Override
     public void keyTyped(KeyEvent e) {
     }
+public class GameKeyHandler implements KeyListener{
+    public OptionsRepository repo = new OptionsRepository();
+    public GamePanel gamePanel;
+    
+    public GameKeyHandler(KeyListener target, GamePanel gamePanel){
+        this.gamePanel = gamePanel;
+        
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {}
 
     @Override
     public void keyPressed(KeyEvent e) {

@@ -23,14 +23,18 @@ class GameFrame extends JFrame {
         this.add(GamePanel);
         this.pack();
         Insets Insets = this.getInsets();
-        FrameWidth = 800 + Insets.left + Insets.right;
-        FrameHeight = 600 + Insets.bottom + Insets.top;
-        this.setSize(FrameWidth, FrameHeight);
-        System.out.println("Frame Width: " + this.getWidth());
-        System.out.println("Frame Height: " + this.getHeight());
+        int CalculatedWidth = 800 + Insets.left + Insets.right;
+        int CalclulatedHeight = 600 + Insets.bottom + Insets.top;
+        this.setSize(CalculatedWidth, CalclulatedHeight);
+        
+        FrameWidth = this.getWidth();
+        FrameHeight = this.getHeight();
+        
+        System.out.println("Frame Width: " + FrameWidth);
+        System.out.println("Frame Height: " + FrameHeight);
         this.setBackground(Color.black);
         this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
-    
+
 }
