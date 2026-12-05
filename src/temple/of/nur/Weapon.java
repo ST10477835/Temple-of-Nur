@@ -11,9 +11,21 @@ package temple.of.nur;
 class Weapon {
     
     public String Name;
-    public temple.of.nur.Status Status;
-    public int Price;
-    public int Attack;
-    public Skill[] WeaponList;
+    public Status Status = new Status();
+    public int Price = 0;
+    public int Attack = 1;
+    public Skill[] SkillList;
+    public Weapon(){}
+    public Weapon(String Name){
+        this.Name = Name;
+    }
+    public Weapon(String Name, Status Status, int Price, int Attack, Skill[] SkillList){
+        this.Name = Name;
+        this.Status = Status;
+        this.Price = Price;
+        this.Attack = Attack;
+        this.SkillList = SkillList;
+    }
+    
     
 }

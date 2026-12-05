@@ -13,10 +13,9 @@ import javax.swing.JFrame;
  * @author Abulele
  */
 class GameFrame extends JFrame {
-
     public static int FrameWidth;
     public static int FrameHeight;
-
+    
     public GameFrame() {
         this.setResizable(true);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

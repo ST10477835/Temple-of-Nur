@@ -16,5 +16,14 @@ class Status {
     public String AffectedStat;
     public int ByAmount;
     public boolean isBuff;
+    public Status(){}
+    public Status(String Name, int Duration, DurationType DurationType, String AffectedStat, int ByAmount, boolean isBuff){
+        this.Name = Name;
+        this.Duration = Duration;
+        this.DurationType = DurationType;
+        this.AffectedStat = AffectedStat;
+        this.ByAmount = ByAmount;
+        this.isBuff = isBuff;
+    }
     
 }

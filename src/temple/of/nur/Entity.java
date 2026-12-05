@@ -24,9 +24,10 @@ public abstract class Entity {
     public Statistic Intelligence = new Statistic("Intelligence", 8);
     public Statistic Defense = new Statistic("Defense", 8);
     public Statistic Luck = new Statistic("Luck", 8);
-    public Inventory Inventory;
+    public Inventory Inventory = new Inventory();
     public Status[] StatusSlots;
 
+    public Weapon CurrWeapon = Weapons.Fists;
     public Entity(String Name, int x, int y, int width, int height) {
         this.Name = Name;
         this.x = x;
@@ -47,6 +48,10 @@ class Player extends Entity {
         this.Name = Name;
         this.Password = Password;
         this.Denomination = Denomination;
+        this.Inventory.ItemList = new Item[]{
+            Items.FreezePot,
+            Items.WeaknessPot
+        };
     }
     @Override
     public void DisplayEntityInformation(){

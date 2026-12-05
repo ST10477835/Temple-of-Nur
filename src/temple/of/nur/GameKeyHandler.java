@@ -6,11 +6,33 @@ package temple.of.nur;
 
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
+import javax.swing.JPanel;
 
 /**
  *
  * @author Abulele
  */
+public class GameKeyHandler implements KeyListener {
+
+    public GamePanel GamePanel;
+
+    public boolean UpPressed;
+    public boolean DownPressed;
+    public boolean LeftPressed;
+    public boolean RightPressed;
+
+    public boolean GamePaused = false;
+    public boolean EnemyEncounter = false;
+    
+    public boolean GameOver = false;
+
+    public GameKeyHandler(GamePanel GamePanel) {
+        this.GamePanel = GamePanel;
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+    }
 public class GameKeyHandler implements KeyListener{
     public OptionsRepository repo = new OptionsRepository();
     public GamePanel gamePanel;
@@ -27,38 +49,47 @@ public class GameKeyHandler implements KeyListener{
     public void keyPressed(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.VK_W, KeyEvent.VK_UP -> {
-                if (gamePanel.ActiveOptions != null) {
-                    gamePanel.ActiveOptions.i = (gamePanel.ActiveOptions.i <= 0) ? 0 : gamePanel.ActiveOptions.i - 1;//scrolling through a list of options
-                } else {
-                    gamePanel.UpPressed = true;
+                if ((GamePaused||EnemyEncounter) && (GamePanel.ActiveOptionSet.i > 0)) {
+                    GamePanel.ActiveOptionSet.i--;
                 }
+                UpPressed = true;
             }
-            case KeyEvent.VK_A, KeyEvent.VK_LEFT ->
-                gamePanel.LeftPressed = true;
+            case KeyEvent.VK_A, KeyEvent.VK_LEFT -> {
+                if ((EnemyEncounter||GameOver) && (GamePanel.ActiveOptionSet.i > 0)) {
+                    GamePanel.ActiveOptionSet.i--;
+                }
+                LeftPressed = true;
+            }
             case KeyEvent.VK_S, KeyEvent.VK_DOWN -> {
-                if (gamePanel.ActiveOptions != null) {
-                    gamePanel.ActiveOptions.i = (gamePanel.ActiveOptions.i >= gamePanel.ActiveOptions.optionsList.length - 1) ? gamePanel.ActiveOptions.i : gamePanel.ActiveOptions.i + 1;
+                if ((GamePaused||EnemyEncounter) && (GamePanel.ActiveOptionSet.i < GamePanel.ActiveOptionSet.Options.length - 1)) {
+                    GamePanel.ActiveOptionSet.i++;
+                }
+                DownPressed = true;
+            }
+            case KeyEvent.VK_D, KeyEvent.VK_RIGHT ->{
+                if ((EnemyEncounter||GameOver) && (GamePanel.ActiveOptionSet.i < GamePanel.ActiveOptionSet.Options.length - 1)) {
+                    GamePanel.ActiveOptionSet.i++;
+                }
+                RightPressed = true;}
+            case KeyEvent.VK_ESCAPE -> {
+                if (GamePanel.ActiveOptionSet == null) {
+                    GamePaused = true;
+                    GamePanel.ActiveOptionSet = OptionSets.PauseMenu;
                 } else {
-                    gamePanel.DownPressed = true;
+                    if (GamePanel.ActiveOptionSet == OptionSets.PauseMenu) {
+                        GamePaused = false;
+                    }else if(GamePanel.ActiveOptionSet == OptionSets.EncounterMenu){
+                        EnemyEncounter = false;
+                    }
+                    if (GamePanel.ActiveOptionSet.LastOptionSet != null) {
+                        GamePanel.ActiveOptionSet = GamePanel.ActiveOptionSet.LastOptionSet;
+                    } else {
+                        GamePanel.ActiveOptionSet = null;
+                    }
                 }
             }
-            case KeyEvent.VK_D, KeyEvent.VK_RIGHT ->
-                gamePanel.RightPressed = true;
-            case KeyEvent.VK_ESCAPE -> {
-                GamePanel.GamePaused = !GamePanel.GamePaused;
-                System.out.println("Game " + (GamePanel.GamePaused ? "Paused" : "Unpaused"));
-                gamePanel.ActiveOptions = GamePanel.GamePaused ? repo.PauseMenuOptions : null;
-            }
-            case KeyEvent.VK_SPACE -> {
-                if(GamePanel.GamePaused)gamePanel.ActiveOptions.OptionHandler();
-            }
-        }
-        System.out.println("Options: ");
-        if (gamePanel.ActiveOptions != null) {
-            for (String option : gamePanel.ActiveOptions.optionsList) {
-                System.out.println(option);
-            }
-            System.out.println("Current Index: " + gamePanel.ActiveOptions.i);
+            case KeyEvent.VK_SPACE ->
+                GamePanel.ActiveOptionSet.OptionHandler();
         }
     }
 
@@ -66,13 +97,14 @@ public class GameKeyHandler implements KeyListener{
     public void keyReleased(KeyEvent e) {
         switch (e.getKeyCode()) {
             case KeyEvent.VK_W, KeyEvent.VK_UP ->
-                gamePanel.UpPressed = false;
+                UpPressed = false;
             case KeyEvent.VK_A, KeyEvent.VK_LEFT ->
-                gamePanel.LeftPressed = false;
+                LeftPressed = false;
             case KeyEvent.VK_S, KeyEvent.VK_DOWN ->
-                gamePanel.DownPressed = false;
+                DownPressed = false;
             case KeyEvent.VK_D, KeyEvent.VK_RIGHT ->
-                gamePanel.RightPressed = false;
+                RightPressed = false;
         }
     }
+
 }
